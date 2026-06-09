@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Local backups (preserved locally only — see README §6.0b note on .bak.complex)
+*.bak.complex
+
+# Large captured data (runtime snapshots, point clouds, RGB-D dumps)
+docs/captures/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Archives
+*.zip
+
+# Virtual env (graspgen_fr3 source는 GraspGen/.venv 를 share — local 만)
+.venv/
+
+# Logs
+/tmp/graspgen_logs/
+*.log

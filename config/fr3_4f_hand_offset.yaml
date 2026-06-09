@@ -1,0 +1,45 @@
+# 4-finger hand TCP offset config for GraspGen → FR3 flange conversion.
+#
+# Frame chain (right-multiplied):
+#   base_link → robotiq_tcp  (GraspGen output)
+#   robotiq_tcp → 4f_hand_tcp
+#   4f_hand_tcp → fr3_flange (panda_link8)
+#
+# How to populate (manual calibration, perform once after physical mount):
+#
+# 1. Mount the 4-finger hand on the FR3 flange (panda_link8). Define the
+#    "4-finger hand TCP" as the geometric centre of the closed grip — typically
+#    the point where the four fingertips converge.
+#
+# 2. T_4f_hand_tcp_to_fr3_flange  (4f-hand TCP → flange):
+#      Measure / read from CAD: distance from the closed-grip centre back to
+#      the FR3 flange face along the gripper approach axis. For most parallel
+#      / 4-finger end-effectors this is a pure -Z translation (gripper axis
+#      pointing +Z away from flange in the GraspGen / Robotiq convention).
+#
+# 3. T_robotiq_tcp_to_4f_hand_tcp  (Robotiq TCP → 4f-hand TCP):
+#      GraspGen's training assumes Robotiq 2F-140 TCP, defined at the
+#      finger-pad centre with +Z = approach, +X = closing direction.
+#      If your 4-finger hand TCP coincides with the same geometric definition
+#      (centre between closed fingers, same approach axis), this is identity.
+#      If the 4-finger hand pad sits a few mm forward/back from the Robotiq
+#      reference, encode that small translation here. Quaternion stays
+#      identity unless your finger orientation differs from Robotiq's
+#      closing axis.
+#
+# 4. Sanity-check: command FR3 to one of the predicted flange poses with the
+#    hand opened and verify the closed-grip centre lands on the object centre.
+
+T_robotiq_tcp_to_4f_hand_tcp:
+  translation: [0.0, 0.0, 0.0]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+
+T_4f_hand_tcp_to_fr3_flange:
+  # KISTAR 4-finger hand: flange face → closed-grip center distance.
+  # 음수 값 = flange 가 grip center 뒤쪽. magnitude 가 핸드 finger 길이.
+  # -0.10 (10cm) 에서 finger 가 물체 못 닿으면 magnitude 줄임:
+  #   -0.10 → -0.05 → -0.02 → 0  (점차 flange 가 물체 가까이)
+  # 너무 가까워서 finger 가 물체 박히면 magnitude 늘림:
+  #   -0.10 → -0.13 → -0.15
+  translation: [0.0, 0.0, +0.08]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
